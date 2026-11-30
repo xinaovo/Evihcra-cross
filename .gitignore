@@ -36,12 +36,11 @@
 !/VERSION
 !/distribution/manifest.json
 !/tests/core_tests.cpp
-!/tests/gui_smoke.py
 !/tests/interop.py
 !/tests/streaming_limits.py
 !/third_party/checksums.json
 !/tools/build.ps1
-!/tools/capture_screenshots.py
+!/tools/build.sh
 !/tools/distribution.py
 !/tools/generate_icon.py
 !/介绍文章.md

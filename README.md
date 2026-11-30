@@ -4,7 +4,7 @@
 
 <h1 align="center">不压缩包 · Evihcra</h1>
 
-<p align="center"><b>把文件压得更大，还能正常解压。</b><br/>不塞无效数据，使用标准归档格式。纯本地运行，原生 Windows 界面，支持命令行。</p>
+<p align="center"><b>把文件压得更大，还能正常解压。</b><br/>不塞无效数据，使用标准归档格式。纯本地运行，跨平台图形界面（Hello ImGui），支持命令行。</p>
 
 ## 📥 下载
 
@@ -30,7 +30,7 @@
 
 ## 🚀 怎么用
 
-1. 打开 **Evihcra.exe**。
+1. 打开 **Evihcra**（Windows 下为 `Evihcra.exe`）。
 2. 点“添加文件”或“添加文件夹”，也可以直接拖入窗口。
 3. 在右侧选择格式、目标比例和密码保护方式。
 4. 在底部选择一个尚不存在的输出文件。
@@ -89,20 +89,32 @@
 
 ## 🛠️ 运行与构建
 
-Windows 使用原生 C++ 程序，运行不需要 Python、Qt、WebView、7-Zip 或外部加密 DLL。GUI 与 CLI 是两个独立入口，均静态链接运行库。
+GUI 基于跨平台的 **Hello ImGui**（GLFW + OpenGL3 + Dear ImGui），支持 Windows、macOS 与 Linux。运行不需要 Python、Qt、WebView、7-Zip 或外部加密 DLL；GUI 与 CLI 是两个独立入口。
 
-源码构建需要 Visual Studio C++ 工具链、Windows SDK、CMake 与 Ninja：
+源码构建需要 CMake 3.20+、Ninja、Git 和支持 C++17 的编译器。首次配置会通过 CMake FetchContent 下载固定版本的 Hello ImGui 与 GLFW，因此需要网络连接；之后可离线增量构建。
+
+Windows（Visual Studio C++ 工具链 + Windows SDK）：
 
 ```powershell
 ./tools/build.ps1 -Arch x64
 ```
 
+Linux / macOS：
+
+```sh
+./tools/build.sh Release
+# 或者：
+cmake --preset linux-release   # macOS 使用 macos-release
+cmake --build build/linux-x64-release --parallel 4
+ctest --test-dir build/linux-x64-release --output-on-failure
+```
+
 产物：
 
-- 图形界面：`build/windows-x64-release/Evihcra.exe`
-- 命令行：`build/windows-x64-release/evihcra-cli.exe`
+- 图形界面：`build/windows-x64-release/Evihcra.exe`、`build/linux-x64-release/Evihcra` 或 macOS `.app`
+- 命令行：`build/windows-x64-release/evihcra-cli.exe`、`build/linux-x64-release/evihcra-cli`
 
-`-Arch x86`、`-Arch arm64` 构建其他 Windows 架构。Linux 可构建 CLI。具体步骤和验证方法见 [开发说明](CONTRIBUTING.md)。
+`-Arch x86`、`-Arch arm64` 构建其他 Windows 架构；Linux / macOS 使用本机工具链。具体步骤和验证方法见 [开发说明](CONTRIBUTING.md)。
 
 ## ⌨️ 命令行
 
@@ -143,13 +155,13 @@ Windows 使用原生 C++ 程序，运行不需要 Python、Qt、WebView、7-Zip 
 
 - “最大化”只针对当前编码模板；若主动设置了任务限制则同时服从该限制，未宣称数学全局最优。多文件比例规划也不保证全局最近解。
 - 文件字节、路径和空目录是保真目标；当前不完整保留原时间戳、ACL 等文件系统元数据。
-- Windows x64 / x86 与 Linux x64 CLI 已做运行验证；Windows GUI 主要在 x64 验证。ARM64 已交叉构建，尚未做目标设备验收；其他平台原生 GUI 尚未完成。
+- GUI 与 CLI 已支持 Windows、macOS 与 Linux；当前自动化验证覆盖 Linux x64 构建和核心测试。Windows ARM64 为交叉构建，尚未做目标设备验收。
 
 ## 💖 隐私与投喂
 
 文件和密码在本机处理，不上传、不联网、不采集遥测。设置只保存语言、主题和主题色，密码不持久化。
 
-喜欢这个有点离谱的实验，可以在 **“关于 → 投喂…”** 里给作者加个餐。完全自愿，不影响任何功能。二维码已嵌入 EXE，单独复制程序、离线打开也能显示。
+喜欢这个有点离谱的实验，可以在 **“关于 → 投喂…”** 里给作者加个餐。完全自愿，不影响任何功能。投喂图片随程序资源一起分发，离线打开也能显示。
 
 ## 📝 更新日志
 

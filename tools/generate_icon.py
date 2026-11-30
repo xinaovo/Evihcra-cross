@@ -1,6 +1,6 @@
 """Create the Windows ICO and README image from the project-owned source PNG.
 
-Run after replacing src/windows/assets/icon.png. Pillow is only needed when
+Run after replacing src/gui/assets/app_settings/icon.png. Pillow is only needed when
 regenerating these checked-in assets, never to build or run Evihcra.
 """
 from pathlib import Path
@@ -11,7 +11,7 @@ from PIL import Image, ImageOps
 
 def main():
     root = Path(__file__).resolve().parents[1]
-    source = root / "src/windows/assets/icon.png"
+    source = root / "src/gui/assets/app_settings/icon.png"
     destination = source.with_suffix(".ico")
     preview = root / "docs/images/icon.png"
     sizes = [(n, n) for n in (16, 20, 24, 32, 40, 48, 64, 128, 256)]
@@ -35,7 +35,7 @@ def main():
     manifest = {"source_size": list(original_size), "icon_sizes": [s[0] for s in sizes],
                 "files": {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
                           for p in outputs}}
-    (source.parent / "icon-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
+    (root / "src/gui/assets/icon-manifest.json").write_text(json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
     print(f"Generated {destination.name}: {len(sizes)} sizes; transparency preserved.")
 
 

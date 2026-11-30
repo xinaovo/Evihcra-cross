@@ -1,5 +1,13 @@
 # 更新记录
 
+## Unreleased
+
+- 用跨平台 Hello ImGui（GLFW + OpenGL3 + Dear ImGui）替换 Win32 + GDI+ 界面，Windows、macOS 与 Linux 共用同一套 GUI 源码。
+- 新增跨平台文件/目录/保存对话框、GLFW 拖放、系统主题检测、CJK 字体查找和打开输出目录。
+- 设置改为用户配置目录中的 `Evihcra/settings.ini`，不再依赖 Windows 注册表；Hello ImGui 同时保存窗口几何。
+- 新增 `tools/build.sh` 与 Linux/macOS CMake preset；Windows 构建脚本和命令行保持不变。
+- 移除已失效的 Win32 控件级 smoke/截图脚本，更新中英文构建说明和发行清单。
+
 ## 0.1.0
 
 - 新增 C++17 核心、Windows 原生界面及 JSON 命令行。

@@ -4,7 +4,7 @@
 
 <h1 align="center">Evihcra · 不压缩包</h1>
 
-<p align="center"><b>Make files larger—and still extract them normally.</b><br/>Standard archive formats, no meaningless filler. Local processing, native Windows UI and a CLI.</p>
+<p align="center"><b>Make files larger—and still extract them normally.</b><br/>Standard archive formats, no meaningless filler. Local processing, a cross-platform GUI (Hello ImGui) and a CLI.</p>
 
 ## 📥 Download
 
@@ -24,14 +24,14 @@
 - Streams data and encryption with no default input, output, member-count or block-count cap; uses ZIP64 automatically when needed.
 - Writes ZIP, 7z, gzip, zlib, XZ and TAR combinations for folders.
 - Offers ZIP AES-256, legacy ZipCrypto and 7z AES-256 password protection.
-- Provides a native Win32 + GDI+ interface with Chinese/English, light/dark themes, an accent color, drag-and-drop and cancellation.
+- Provides a cross-platform Hello ImGui interface with Chinese/English, light/dark themes, an accent color, drag-and-drop and cancellation.
 - Exposes planning, creation, JSON output and strict ratio tolerance through a CLI for scripts and AI tools.
 
 Use it to study encoding overhead, make archive test fixtures, or just drop in a few files and see how big they get. The extra disk space is very real. 😂
 
 ## 🚀 Quick start
 
-1. Open **Evihcra.exe**.
+1. Open **Evihcra** (`Evihcra.exe` on Windows).
 2. Use Add files / Add folder, or drop items into the window.
 3. Choose the format, target ratio and encryption on the right.
 4. Choose an output filename that does not exist.
@@ -87,15 +87,27 @@ Settings contains language, light/dark/system theme and accent color. `Ctrl+A` s
 
 ## 🛠️ Run and build
 
-The native Windows application needs no Python, Qt, WebView, 7-Zip or external encryption DLL at runtime. GUI and CLI are separate executables with a statically linked runtime.
+The GUI is built on cross-platform **Hello ImGui** (GLFW + OpenGL3 + Dear ImGui) and runs on Windows, macOS and Linux. It needs no Python, Qt, WebView, 7-Zip or external encryption DLL at runtime. GUI and CLI are separate executables.
 
-To build, install Visual Studio C++ tools, the Windows SDK, CMake and Ninja:
+Building requires CMake 3.20+, Ninja, Git and a C++17 compiler. The first configure downloads pinned versions of Hello ImGui and GLFW through CMake FetchContent, so it needs network access; later builds can be incremental and offline.
+
+Windows (Visual Studio C++ tools + Windows SDK):
 
 ```powershell
 ./tools/build.ps1 -Arch x64
 ```
 
-Run `build/windows-x64-release/Evihcra.exe` or `evihcra-cli.exe`. Use `-Arch x86` or `-Arch arm64` for other Windows architectures. Linux supports the CLI. See [CONTRIBUTING.md](CONTRIBUTING.md) for build and validation details.
+Linux / macOS:
+
+```sh
+./tools/build.sh Release
+# or:
+cmake --preset linux-release   # use macos-release on macOS
+cmake --build build/linux-x64-release --parallel 4
+ctest --test-dir build/linux-x64-release --output-on-failure
+```
+
+Run `build/windows-x64-release/Evihcra.exe` / `build/linux-x64-release/Evihcra`, or the macOS `.app`, plus the matching `evihcra-cli`. Use `-Arch x86` or `-Arch arm64` for other Windows architectures. See [CONTRIBUTING.md](CONTRIBUTING.md) for build and validation details.
 
 ## ⌨️ CLI
 
@@ -121,13 +133,13 @@ Exit codes: `0` success, `2` invalid arguments or constraints, `3` runtime error
 - Real checks include an input larger than 4 GiB producing a roughly 7.5 GiB ZIP64 with independent extraction, and a ZIP64 containing 65,536 members. Payload memory stays bounded; names and directory metadata still grow with entry count.
 - Maximization applies to the current template and any explicitly selected task limits, with no claim of a global mathematical optimum. Multi-file ratio planning does not guarantee the globally nearest result.
 - File bytes, paths and empty directories are preserved; original timestamps, ACLs and other filesystem metadata are not fully retained.
-- Windows x64/x86 and the Linux x64 CLI have runtime checks. GUI validation is primarily on Windows x64. ARM64 is cross-compiled and untested on target hardware; other native GUIs remain unfinished.
+- The GUI and CLI support Windows, macOS and Linux; automated validation currently covers the Linux x64 build and the shared core tests. Windows ARM64 is cross-compiled and untested on target hardware.
 
 ## 💖 Privacy and support
 
 Files and passwords stay on your computer. No uploads, networking or telemetry. Only language, theme and accent preferences are saved; passwords are not persisted.
 
-If this slightly ridiculous experiment made you smile, you can buy the author a snack through **About → Support…**. It's entirely optional and doesn't affect any features. The support image is embedded in the executable and works offline, even when the EXE is copied on its own.
+If this slightly ridiculous experiment made you smile, you can buy the author a snack through **About → Support…**. It's entirely optional and doesn't affect any features. The support image ships with the application assets and works offline.
 
 ## 🧪 Original experiments and examples
 
@@ -141,7 +153,7 @@ The complete package includes [`实验文件/`](实验文件/) (experiment files
 - Streaming encoding/encryption without default file-size, entry or block caps, with automatic ZIP64.
 - The article's three original files and matching demo ZIP included in every complete package.
 - ZIP / 7z encryption, Unicode filenames, folders and empty entries.
-- Compact Win32 + GDI+ UI, two languages, light/dark themes and CLI / JSON.
+- Cross-platform Hello ImGui UI, two languages, light/dark themes and CLI / JSON.
 - Single-page About, version and repository details, embedded support image and information copying.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full record.
