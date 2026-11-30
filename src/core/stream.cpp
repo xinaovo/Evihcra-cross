@@ -59,11 +59,24 @@ std::size_t FileSource::read(std::uint8_t *data, std::size_t capacity) {
     control_.check();
     if (!capacity)
         return 0;
+    // Recheck on every read. Some filesystems (notably APFS in CI) can delay
+    // mtime updates, so a growing file must be caught by its size as well.
+    std::error_code current_error;
+    auto current_size = fs::file_size(member_.path, current_error);
+    if (current_error || current_size != member_.size)
+        throw Error("source_changed", member_.name);
     if (read_ == member_.size) {
         if (!verified_) {
-            if (file_.peek() != std::char_traits<char>::eof() || file_.bad() ||
-                linklike(member_.path) || fs::file_size(member_.path) != member_.size ||
-                fs::last_write_time(member_.path) != member_.modified)
+            // Reopen the source instead of relying on the existing stream's
+            // EOF state: the file may have grown after the last read.
+            std::ifstream reopened(member_.path, std::ios::binary | std::ios::ate);
+            auto length = reopened.tellg();
+            auto length_offset = static_cast<std::streamoff>(length);
+            file_.clear();
+            if (!reopened || length_offset < 0 ||
+                static_cast<std::uint64_t>(length_offset) != member_.size ||
+                file_.peek() != std::char_traits<char>::eof() || file_.bad() ||
+                linklike(member_.path) || fs::last_write_time(member_.path) != member_.modified)
                 throw Error("source_changed", member_.name);
             verified_ = true;
         }

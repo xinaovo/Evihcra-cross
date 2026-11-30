@@ -64,6 +64,7 @@ int main() {
             std::string data(256 * 1024, 'x');
             file.write(data.data(), data.size());
         }
+        auto original_time = fs::last_write_time(source);
         Options options;
         options.inputs = {source};
         options.output = directory / "changed.zip";
@@ -73,6 +74,11 @@ int main() {
                                  mutated = true;
                                  std::ofstream file(source, std::ios::binary | std::ios::app);
                                  file.put('y');
+                                 file.close();
+                                 // Size alone must detect the mutation, even if the
+                                 // filesystem reports a coarse or unchanged mtime.
+                                 std::error_code ignored;
+                                 fs::last_write_time(source, original_time, ignored);
                              }
                          }};
         try {

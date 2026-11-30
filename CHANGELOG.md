@@ -10,6 +10,7 @@
 - 关于页移除公开仓库和投喂作者区块，只保留版本、作者、构建信息与信息复制。
 - 新增 Linux GUI AppImage 打包脚本与 `appimage` CMake 目标，产物包含 GUI、CLI、图标和运行时资源。
 - 新增 GitHub Actions CI（Windows / Linux / macOS 构建测试）和标签发布工作流，自动创建 GitHub Release 并上传三平台产物。
+- 修复 macOS 上源文件在读取期间增长但时间戳未更新时未被检测的问题；每次读取校验文件大小，并在结束时重新打开源文件确认。
 
 ## 0.1.0
 
