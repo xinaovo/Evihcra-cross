@@ -25,6 +25,7 @@
       "实验文件/demo-300.zip",
       "tools/build.ps1",
       "tools/build.sh",
+      "tools/build_appimage.sh",
       "tools/generate_icon.py",
       "tools/distribution.py",
       "tests/core_tests.cpp",

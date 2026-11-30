@@ -44,6 +44,16 @@ ctest --test-dir build/linux-x64-release --output-on-failure
 
 macOS 使用 `macos-release` / `macos-debug` preset，默认生成标准 `.app`。Linux 构建需要 X11/OpenGL 开发头文件；GLFW 默认由 Hello ImGui 自动下载，也可用发行版包并关闭自动下载。
 
+构建 Linux AppImage：
+
+```sh
+./tools/build_appimage.sh
+# 或在已配置的构建目录中：
+cmake --build build/linux-x64-release --target appimage
+```
+
+产物为 `dist/Evihcra-<version>-<arch>.AppImage`。脚本会生成标准 AppDir（GUI、CLI、桌面文件、图标和 assets），首次运行下载 `appimagetool` 到 `.cache/`。可用 `APPIMAGETOOL=/path/to/appimagetool` 指定已有工具，或 `EVIHCRA_BUILD_DIR` 复用构建目录。
+
 只构建命令行时设置 `-DEVIHCRA_GUI=OFF`，或使用 `cli-release` preset：
 
 ```sh

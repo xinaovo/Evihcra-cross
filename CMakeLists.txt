@@ -88,6 +88,16 @@ if(EVIHCRA_GUI)
   endif()
   if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     target_link_options(Evihcra PRIVATE $<$<CONFIG:Release>:-s>)
+    add_custom_target(appimage
+      COMMAND ${CMAKE_COMMAND} -E env
+        "EVIHCRA_BUILD_DIR=${CMAKE_CURRENT_BINARY_DIR}"
+        "EVIHCRA_SKIP_BUILD=1"
+        "${CMAKE_CURRENT_SOURCE_DIR}/tools/build_appimage.sh"
+      DEPENDS Evihcra evihcra
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}"
+      COMMENT "Building Linux AppImage"
+      USES_TERMINAL
+      VERBATIM)
   endif()
   if(APPLE)
     target_link_libraries(Evihcra PRIVATE "-framework Cocoa")

@@ -620,8 +620,7 @@ bool encryption_combo(bool enabled) {
 }
 
 void draw_options_panel() {
-    if (!ImGui::BeginChild("##options_panel", ImVec2(0.0f, 0.0f), true,
-                           ImGuiWindowFlags_NoScrollbar)) {
+    if (!ImGui::BeginChild("##options_panel", ImVec2(0.0f, 0.0f), true)) {
         ImGui::EndChild();
         return;
     }
@@ -1007,6 +1006,24 @@ void draw_status() {
     ImGui::TextColored(color, "%s", status_text().c_str());
 }
 
+void draw_gui();
+
+void draw_main_window() {
+    auto *viewport = ImGui::GetMainViewport();
+    ImGui::SetNextWindowPos(viewport->WorkPos);
+    ImGui::SetNextWindowSize(viewport->WorkSize);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+    ImGui::Begin("##evihcra_main", nullptr,
+                 ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+                     ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoSavedSettings |
+                     ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus |
+                     ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse);
+    draw_gui();
+    ImGui::End();
+    ImGui::PopStyleVar(2);
+}
+
 void draw_gui() {
     poll_job();
     if (app.style_dirty)
@@ -1024,7 +1041,7 @@ void draw_gui() {
     const float spacing = ImGui::GetStyle().ItemSpacing.y;
     float footer =
         ImGui::GetFrameHeight() + ImGui::GetTextLineHeight() + spacing * 2.0f + em * 0.5f;
-    float body_height = std::max(em * 8.0f, ImGui::GetContentRegionAvail().y - footer);
+    float body_height = std::max(1.0f, ImGui::GetContentRegionAvail().y - footer);
     float panel_width =
         std::clamp(ImGui::GetContentRegionAvail().x * 0.37f, em * 17.0f, em * 23.0f);
     float files_width = std::max(em * 12.0f, ImGui::GetContentRegionAvail().x - panel_width -
@@ -1033,8 +1050,7 @@ void draw_gui() {
     draw_files_panel();
     ImGui::EndChild();
     ImGui::SameLine();
-    ImGui::BeginChild("##body_options", ImVec2(panel_width, body_height), false,
-                      ImGuiWindowFlags_NoScrollbar);
+    ImGui::BeginChild("##body_options", ImVec2(panel_width, body_height), false);
     draw_options_panel();
     ImGui::EndChild();
 
@@ -1094,13 +1110,13 @@ int run_app(const std::vector<std::string> &arguments) {
     params.imGuiWindowParams.showStatusBar = false;
     params.imGuiWindowParams.rememberTheme = false;
     params.imGuiWindowParams.defaultImGuiWindowType =
-        HelloImGui::DefaultImGuiWindowType::ProvideFullScreenWindow;
+        HelloImGui::DefaultImGuiWindowType::NoDefaultWindow;
     params.iniFolderType = HelloImGui::IniFolderType::AppUserConfigFolder;
     params.iniFilename = "Evihcra/evihcra.ini";
     params.iniFilename_useAppWindowTitle = false;
     params.fpsIdling.fpsIdle = 12.0f;
     params.callbacks.LoadAdditionalFonts = load_fonts;
-    params.callbacks.ShowGui = draw_gui;
+    params.callbacks.ShowGui = draw_main_window;
     params.callbacks.PostInit = []() {
         if (auto *runner = HelloImGui::GetRunnerParams()) {
             install_drop_callback(runner->backendPointers.glfwWindow, drop_callback);

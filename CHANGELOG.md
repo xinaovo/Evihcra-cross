@@ -8,6 +8,7 @@
 - 新增 `tools/build.sh` 与 Linux/macOS CMake preset；Windows 构建脚本和命令行保持不变。
 - 移除已失效的 Win32 控件级 smoke/截图脚本，更新中英文构建说明和发行清单。
 - 关于页移除公开仓库和投喂作者区块，只保留版本、作者、构建信息与信息复制。
+- 新增 Linux GUI AppImage 打包脚本与 `appimage` CMake 目标，产物包含 GUI、CLI、图标和运行时资源。
 
 ## 0.1.0
 

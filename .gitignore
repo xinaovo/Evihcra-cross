@@ -41,6 +41,7 @@
 !/third_party/checksums.json
 !/tools/build.ps1
 !/tools/build.sh
+!/tools/build_appimage.sh
 !/tools/distribution.py
 !/tools/generate_icon.py
 !/介绍文章.md

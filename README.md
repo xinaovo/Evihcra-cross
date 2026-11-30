@@ -107,6 +107,19 @@ ctest --test-dir build/linux-x64-release --output-on-failure
 
 Run `build/windows-x64-release/Evihcra.exe` / `build/linux-x64-release/Evihcra`, or the macOS `.app`, plus the matching `evihcra-cli`. Use `-Arch x86` or `-Arch arm64` for other Windows architectures. See [CONTRIBUTING.md](CONTRIBUTING.md) for build and validation details.
 
+### Linux AppImage
+
+Build a single-file Linux GUI AppImage:
+
+```sh
+./tools/build_appimage.sh
+
+# or, after configuring:
+cmake --build build/linux-x64-release --target appimage
+```
+
+The result is written to `dist/Evihcra-<version>-<arch>.AppImage` and includes the GUI, CLI, icon and runtime assets. The first run downloads `appimagetool` into `.cache/`; set `APPIMAGETOOL=/path/to/appimagetool` to use an existing copy.
+
 ## ⌨️ CLI
 
 Run these commands from the application directory:
