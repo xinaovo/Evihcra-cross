@@ -1,0 +1,162 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*"
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify-main:
+    name: Verify tag is on main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check tagged commit is reachable from main
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch origin main --no-tags
+          commit=$(git rev-list -n 1 "$GITHUB_REF")
+          if ! git merge-base --is-ancestor "$commit" origin/main; then
+            echo "::error::Tag ${GITHUB_REF_NAME} points to ${commit}, which is not on main."
+            exit 1
+          fi
+          echo "Tag ${GITHUB_REF_NAME} is on main (${commit})."
+
+  windows:
+    name: Windows x64
+    needs: verify-main
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and test
+        shell: pwsh
+        run: ./tools/build.ps1 -Arch x64
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $version = (Get-Content VERSION -Raw).Trim()
+          $stage = "package/Evihcra-$version-windows-x64"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          Copy-Item "build/windows-x64-release/Evihcra.exe" $stage
+          Copy-Item "build/windows-x64-release/evihcra-cli.exe" $stage
+          Copy-Item "build/windows-x64-release/assets" (Join-Path $stage "assets") -Recurse
+          Copy-Item README.md,LICENSE,NOTICE $stage
+          Compress-Archive -Path (Join-Path $stage "*") -DestinationPath "Evihcra-$version-windows-x64.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows-x64
+          path: Evihcra-*.zip
+          if-no-files-found: error
+
+  linux:
+    name: Linux x86_64 AppImage
+    needs: verify-main
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ninja-build libgl1-mesa-dev libx11-dev libxrandr-dev \
+            libxinerama-dev libxcursor-dev libxi-dev libxext-dev
+
+      - name: Build and test
+        run: ./tools/build.sh Release
+
+      - name: Build AppImage
+        env:
+          EVIHCRA_BUILD_DIR: build/linux-x86_64-Release
+          EVIHCRA_SKIP_BUILD: "1"
+        run: ./tools/build_appimage.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-x86_64
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+  macos:
+    name: macOS
+    needs: verify-main
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Ninja
+        run: brew install ninja
+
+      - name: Build and test
+        run: ./tools/build.sh Release
+
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(tr -d '[:space:]' < VERSION)
+          arch=$(uname -m)
+          build="build/darwin-${arch}-Release"
+          stage="package/Evihcra-${version}-macos-${arch}"
+          mkdir -p "$stage"
+          cp -R "$build/Evihcra.app" "$stage/"
+          cp "$build/evihcra-cli" "$stage/"
+          cp README.md LICENSE NOTICE "$stage/"
+          codesign --force --deep --sign - "$stage/Evihcra.app" || true
+          ditto -c -k --sequesterRsrc --keepParent "$stage" "Evihcra-${version}-macos-${arch}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: Evihcra-*.zip
+          if-no-files-found: error
+
+  publish:
+    name: Publish GitHub release
+    needs: [verify-main, windows, linux, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create or update release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(release-assets/*)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "::error::No release assets were downloaded."
+            exit 1
+          fi
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" \
+              --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "$GITHUB_REF_NAME" \
+              --generate-notes \
+              --verify-tag
+          fi

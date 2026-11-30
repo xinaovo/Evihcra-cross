@@ -33,6 +33,7 @@
       "tests/streaming_limits.py"
     ],
     "trees": [
+      ".github",
       "cmake",
       "include",
       "src",

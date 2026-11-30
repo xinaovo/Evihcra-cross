@@ -1,6 +1,8 @@
 # Generated from distribution/manifest.json by tools/distribution.py --write-gitignore.
 # Unlisted files remain local. Review a source export before publishing.
 /*
+!/.github/
+!/.github/**
 !/distribution/
 /distribution/*
 !/docs/
