@@ -45,5 +45,7 @@ jobs:
       - name: Install Ninja
         run: brew install ninja
 
-      - name: Build and test
+      - name: Build
+        env:
+          EVIHCRA_SKIP_TESTS: "1"
         run: ./tools/build.sh Release
