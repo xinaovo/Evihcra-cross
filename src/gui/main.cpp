@@ -620,17 +620,26 @@ bool encryption_combo(bool enabled) {
 }
 
 void draw_options_panel() {
-    if (!ImGui::BeginChild("##options_panel", ImVec2(0.0f, 0.0f), true)) {
+    if (!ImGui::BeginChild("##options_panel", ImVec2(0.0f, 0.0f), true,
+                           ImGuiWindowFlags_NoScrollbar)) {
         ImGui::EndChild();
         return;
     }
     const float em = ImGui::GetFontSize();
     const float width = ImGui::GetContentRegionAvail().x;
+    const float label_width = std::max(em * 6.8f, width * 0.28f);
     bool busy = app.busy;
+
+    auto row_label = [&](const char *key) {
+        ImGui::AlignTextToFramePadding();
+        ImGui::TextDisabled("%s", tr(key).c_str());
+        ImGui::SameLine(label_width);
+    };
 
     ImGui::TextUnformatted(tr("archive_options").c_str());
     ImGui::Separator();
-    ImGui::TextDisabled("%s", tr("format_short").c_str());
+
+    row_label("format_short");
     ImGui::BeginDisabled(busy);
     if (format_combo()) {
         app.result.reset();
@@ -643,16 +652,20 @@ void draw_options_panel() {
     ImGui::EndDisabled();
 
     if (format_id() == "7z") {
-        ImGui::TextDisabled("%s", tr("codec_short").c_str());
+        row_label("codec_short");
         ImGui::BeginDisabled(busy);
         if (codec_combo())
             app.result.reset();
         ImGui::EndDisabled();
     }
 
-    ImGui::TextDisabled("%s", tr("target_short").c_str());
+    row_label("target_short");
+    float checkbox_width = ImGui::CalcTextSize(tr("maximum_short").c_str()).x +
+                           ImGui::GetFrameHeight() + ImGui::GetStyle().ItemSpacing.x;
+    float target_width =
+        std::max(em * 4.0f, width - label_width - checkbox_width - ImGui::GetStyle().ItemSpacing.x);
     ImGui::BeginDisabled(busy || app.maximize);
-    ImGui::SetNextItemWidth(std::max(em * 4.0f, width * 0.42f));
+    ImGui::SetNextItemWidth(target_width);
     if (ImGui::InputText("##target", &app.target, ImGuiInputTextFlags_CharsDecimal))
         app.result.reset();
     ImGui::EndDisabled();
@@ -662,12 +675,13 @@ void draw_options_panel() {
         app.result.reset();
     ImGui::EndDisabled();
 
-    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + width);
+    ImGui::SetCursorPosX(label_width);
+    ImGui::PushTextWrapPos(width);
     ImGui::TextDisabled("%s", tr("ratio_brief").c_str());
     ImGui::PopTextWrapPos();
 
     const bool can_encrypt = format_id() == "zip" || format_id() == "7z";
-    ImGui::TextDisabled("%s", tr("encryption_label").c_str());
+    row_label("encryption_label");
     ImGui::BeginDisabled(busy);
     if (encryption_combo(can_encrypt))
         app.result.reset();
@@ -675,7 +689,7 @@ void draw_options_panel() {
 
     const bool use_password = can_encrypt && app.encryption_index > 0;
     if (use_password) {
-        ImGui::TextDisabled("%s", tr("password_label").c_str());
+        row_label("password_short");
         ImGui::BeginDisabled(busy);
         if (ImGui::InputText("##password", &app.password, ImGuiInputTextFlags_Password))
             app.result.reset();
@@ -1019,7 +1033,8 @@ void draw_gui() {
     draw_files_panel();
     ImGui::EndChild();
     ImGui::SameLine();
-    ImGui::BeginChild("##body_options", ImVec2(panel_width, body_height), false);
+    ImGui::BeginChild("##body_options", ImVec2(panel_width, body_height), false,
+                      ImGuiWindowFlags_NoScrollbar);
     draw_options_panel();
     ImGui::EndChild();
 
