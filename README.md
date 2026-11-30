@@ -1,184 +1,169 @@
-<p align="center"><b>简体中文</b> · <a href="README_EN.md">English</a></p>
+<p align="center"><a href="README.md">简体中文</a> · <b>English</b></p>
 
-<p align="center"><img src="docs/images/icon.png" width="112" height="112" alt="不压缩包图标" /></p>
+<p align="center"><img src="docs/images/icon.png" width="112" height="112" alt="Evihcra icon" /></p>
 
-<h1 align="center">不压缩包 · Evihcra</h1>
+<h1 align="center">Evihcra · 不压缩包</h1>
 
-<p align="center"><b>把文件压得更大，还能正常解压。</b><br/>不塞无效数据，使用标准归档格式。纯本地运行，跨平台图形界面（Hello ImGui），支持命令行。</p>
+<p align="center"><b>Make files larger—and still extract them normally.</b><br/>Standard archive formats, no meaningless filler. Local processing, a cross-platform GUI (Hello ImGui) and a CLI.</p>
 
-## 📥 下载
+## 📥 Download
 
-- GitHub Releases：[v0.1.0](https://github.com/Henglie/Evihcra/releases/tag/v0.1.0)
-- 百度网盘下载：[https://pan.baidu.com/s/1EH207Hm-uszWzZke2Tq7gg?pwd=0000](https://pan.baidu.com/s/1EH207Hm-uszWzZke2Tq7gg?pwd=0000)
-- 夸克网盘下载：[https://pan.quark.cn/s/886145399d4d](https://pan.quark.cn/s/886145399d4d)
+- [GitHub Releases · v0.1.0](https://github.com/xinaovo/Evihcra/releases/)
 
-<p align="center"><img src="docs/images/main-dark.png" width="96%" alt="不压缩包深色界面：三个文件以目标 300% 生成 ZIP，实际比例 300.019%" /></p>
+<p align="center"><img src="docs/images/main-en.png" width="96%" alt="Evihcra creates a ZIP archive at an actual ratio of 300.019%" /></p>
 
-## ✨ 它能做什么
+**Version 0.1.0** · [Henglie/Evihcra](https://github.com/Henglie/Evihcra)
 
-- 把文件或文件夹生成 **比原始数据更大的压缩包**，让普通解压软件（如：winrar、7z、360解压、winzip、好压、快压）正常还原原文件。
-- 输入目标比例，例如 `300%`，先预估产物大小和实际可达比例，再生成文件。
-- 勾选“最大化”，让当前编码模板尽量发挥“低效率”。
-- 流式读写与加密，默认不设输入、输出大小或块数上限；大 ZIP 自动使用 ZIP64。
-- 创建 ZIP、7z、gzip、zlib、XZ，以及目录用的 TAR 组合格式。
-- 使用 ZIP AES-256、ZipCrypto 或 7z AES-256 保护内容。
-- CLI 提供预估、生成、JSON 输出和严格误差容限，便于脚本与 AI 调用。
+## ✨ What it does
 
-可以拿来研究编码开销、构造归档测试样本、做哈夫曼编码实验，也可以只是拖几个文件进去，看看它到底能膨胀成什么样。
+- Creates **archives larger than the original files**, readable by ordinary extraction software.
+- Accepts a target ratio such as `300%`, previews the attainable size, then creates the archive.
+- Lets the current encoder template be as inefficient as it can with **Maximize**.
+- Streams data and encryption with no default input, output, member-count or block-count cap; uses ZIP64 automatically when needed.
+- Writes ZIP, 7z, gzip, zlib, XZ and TAR combinations for folders.
+- Offers ZIP AES-256, legacy ZipCrypto and 7z AES-256 password protection.
+- Provides a cross-platform Hello ImGui interface with Chinese/English, light/dark themes, an accent color, drag-and-drop and cancellation.
+- Exposes planning, creation, JSON output and strict ratio tolerance through a CLI for scripts and AI tools.
 
-文件是真的会变大，磁盘空间也是真的会占用。😂
+Use it to study encoding overhead, make archive test fixtures, or just drop in a few files and see how big they get. The extra disk space is very real. 😂
 
-## 🚀 怎么用
+## 🚀 Quick start
 
-1. 打开 **Evihcra**（Windows 下为 `Evihcra.exe`）。
-2. 点“添加文件”或“添加文件夹”，也可以直接拖入窗口。
-3. 在右侧选择格式、目标比例和密码保护方式。
-4. 在底部选择一个尚不存在的输出文件。
-5. 点 **“预估体积”**，查看原始大小、产物大小和实际比例。
-6. 点 **“生成不压缩包”**，完成后打开输出目录，用普通解压软件解压。
+1. Open **Evihcra** (`Evihcra.exe` on Windows).
+2. Use Add files / Add folder, or drop items into the window.
+3. Choose the format, target ratio and encryption on the right.
+4. Choose an output filename that does not exist.
+5. Select **Preview size** and review the original size, archive size and actual ratio.
+6. Select **Create archive**, then extract it with your usual archive tool.
 
-原始文件不会被修改，已有输出文件不会被覆盖。“取消”会停止当前任务；只有完整完成的产物才会提交到目标位置。
+Source files are unchanged and existing outputs are never overwritten. Cancellation stops the current task; only completed output is committed to the destination.
 
-## 📐 300% 是多大？
+## 📐 What does 300% mean?
 
-本项目的比例定义为：
+**Ratio = final archive bytes / original file bytes × 100%**
 
-**比例 = 最终归档大小 ÷ 原始文件总大小 × 100%**
+`300%` means roughly three times the original size. Yes, bigger is the point here. Container directories, checksums and encryption overhead count toward the final size. Empty folders add no source bytes; entirely empty input has no defined ratio.
 
-`300%` 就是压成大约三倍大。没写反，数字越大，反向压缩效果越明显。最终大小包括容器目录、校验和加密等必要开销；空文件夹不增加分母。所有原始文件均为空时，比例显示为“不适用”。
+The screenshot is from a real run: **208,484 bytes** across three demo files produced a **625,491-byte** ZIP, an actual ratio of **300.019%**. Each extracted file matches its original content.
 
-上图来自实际生成：三个演示文件合计 **208,484 字节**，目标 `300%`，得到 **625,491 字节**的 ZIP，实际比例 **300.019%**。解压后逐文件内容一致。
+![The three original demo files and the archive properties of demo-300.zip](docs/images/demo-result.png)
 
-![三个演示原文件与 demo-300.zip 的归档属性](docs/images/demo-result.png)
+The properties window counts the compressed data; the ratio here uses the complete ZIP file, including its directory and other required overhead.
 
-图中的“打包大小”是压缩数据本身；这里的比例按完整 ZIP 文件计算，包含目录等必要开销。
+Not every percentage is exactly representable: code lengths and nonempty block counts are discrete. The UI reports the actual result. For strict requirements, CLI `--tolerance 0.1` allows at most ±0.1 percentage points and rejects an unattainable request before creating a file.
 
-目标值可能不能精确达到，因为码长和有效数据块数量是离散的。界面会显示实际结果；严格限制误差时使用 CLI 的 `--tolerance`，单位为百分点。例如 `--tolerance 0.1` 表示误差最多 ±0.1 个百分点，超出即在创建前失败。
+## 📦 Formats
 
-## 📦 支持的格式
-
-| 格式 | 输入范围 | 编码 | 密码保护 |
+| Format | Input | Codec | Password protection |
 |---|---|---|---|
-| ZIP | 多文件、目录、空文件与空目录 | DEFLATE | AES-256 AE-2 / ZipCrypto |
-| 7z | 多文件、目录、空文件与空目录 | DEFLATE / LZMA2 | 7z AES-256 |
-| gzip / zlib | 单文件 | DEFLATE | 无 |
-| XZ | 单文件 | LZMA2 | 无 |
-| tar.gz / tar.zlib / tar.xz | 多文件、目录 | TAR + 对应编码 | 无 |
+| ZIP | Multiple files, folders and empty entries | DEFLATE | AES-256 AE-2 / ZipCrypto |
+| 7z | Multiple files, folders and empty entries | DEFLATE / LZMA2 | 7z AES-256 |
+| gzip / zlib | One file | DEFLATE | None |
+| XZ | One file | LZMA2 | None |
+| tar.gz / tar.zlib / tar.xz | Multiple files and folders | TAR + corresponding codec | None |
 
-- 中文文件名受支持。gzip、zlib、XZ 的目录输入请选择对应 TAR 组合。
-- ZIP 密码目前限可打印 ASCII，避免不同解压器的密码编码差异。**中文密码请选择 7z AES-256**。
-- ZipCrypto 是弱旧式兼容保护；7z 当前加密文件数据，文件名仍可见。只有空条目的 7z 不能开启数据加密。
-- RAR 仍在独立开源研究中，当前没有 RAR 创建能力，也不调用外部 WinRAR。
+Unicode filenames are supported. Choose a TAR combination for folder input to gzip, zlib or XZ. ZIP passwords currently require printable ASCII for interoperability; use **7z AES-256 for Unicode passwords**. ZipCrypto is weak legacy protection. 7z currently encrypts file data, leaving filenames visible; empty-only 7z archives cannot use data encryption.
 
-## 🖼️ 界面预览
+RAR remains under independent open-source research. This build cannot create RAR files and does not invoke an external WinRAR backend.
 
-| 7z 编码与密码保护 | 关于与版本信息 |
+## 🖼️ Screenshots
+
+| 7z and encryption | About and version |
 |---|---|
-| ![7z 编码和 AES-256 设置](docs/images/encryption.png) | ![单页面关于：版本、作者、仓库和投喂入口](docs/images/about.png) |
+| ![7z encoding and AES-256 options](docs/images/encryption-en.png) | ![Single-page About with version, author, repository and support](docs/images/about-en.png) |
 
 <details>
-<summary>查看浅色主题和英文界面</summary>
+<summary>Chinese UI and light theme</summary>
 
-![浅色主题](docs/images/main-light.png)
+![Chinese dark theme](docs/images/main-dark.png)
 
-![英文界面](docs/images/main-en.png)
+![Light theme](docs/images/main-light.png)
 
 </details>
 
-“设置”菜单集中提供语言、浅色 / 深色 / 跟随系统、主题色。列表支持 `Ctrl+A` 全选和 `Delete` 移除条目，`Tab` / `Shift+Tab` 切换控件，`Esc` 取消正在执行的任务。
+Settings contains language, light/dark/system theme and accent color. `Ctrl+A` selects list entries, `Delete` removes them, `Tab` / `Shift+Tab` moves focus, and `Esc` cancels an active task.
 
-## 🛠️ 运行与构建
+## 🛠️ Run and build
 
-GUI 基于跨平台的 **Hello ImGui**（GLFW + OpenGL3 + Dear ImGui），支持 Windows、macOS 与 Linux。运行不需要 Python、Qt、WebView、7-Zip 或外部加密 DLL；GUI 与 CLI 是两个独立入口。
+The GUI is built on cross-platform **Hello ImGui** (GLFW + OpenGL3 + Dear ImGui) and runs on Windows, macOS and Linux. It needs no Python, Qt, WebView, 7-Zip or external encryption DLL at runtime. GUI and CLI are separate executables.
 
-源码构建需要 CMake 3.20+、Ninja、Git 和支持 C++17 的编译器。首次配置会通过 CMake FetchContent 下载固定版本的 Hello ImGui 与 GLFW，因此需要网络连接；之后可离线增量构建。
+Building requires CMake 3.20+, Ninja, Git and a C++17 compiler. The first configure downloads pinned versions of Hello ImGui and GLFW through CMake FetchContent, so it needs network access; later builds can be incremental and offline.
 
-Windows（Visual Studio C++ 工具链 + Windows SDK）：
+Windows (Visual Studio C++ tools + Windows SDK):
 
 ```powershell
 ./tools/build.ps1 -Arch x64
 ```
 
-Linux / macOS：
+Linux / macOS:
 
 ```sh
 ./tools/build.sh Release
-# 或者：
-cmake --preset linux-release   # macOS 使用 macos-release
+# or:
+cmake --preset linux-release   # use macos-release on macOS
 cmake --build build/linux-x64-release --parallel 4
 ctest --test-dir build/linux-x64-release --output-on-failure
 ```
 
-产物：
+Run `build/windows-x64-release/Evihcra.exe` / `build/linux-x64-release/Evihcra`, or the macOS `.app`, plus the matching `evihcra-cli`. Use `-Arch x86` or `-Arch arm64` for other Windows architectures. See [CONTRIBUTING.md](CONTRIBUTING.md) for build and validation details.
 
-- 图形界面：`build/windows-x64-release/Evihcra.exe`、`build/linux-x64-release/Evihcra` 或 macOS `.app`
-- 命令行：`build/windows-x64-release/evihcra-cli.exe`、`build/linux-x64-release/evihcra-cli`
+## ⌨️ CLI
 
-`-Arch x86`、`-Arch arm64` 构建其他 Windows 架构；Linux / macOS 使用本机工具链。具体步骤和验证方法见 [开发说明](CONTRIBUTING.md)。
-
-## ⌨️ 命令行
-
-下面的命令在程序所在目录运行：
+Run these commands from the application directory:
 
 ```powershell
-# 只预估，不创建文件
-.\evihcra-cli.exe plan "资料" -o "资料.zip" --target 300 --json
-
-# 生成归档
-.\evihcra-cli.exe create "资料" -o "资料.zip" --target 300
-
-# 比例误差最多 0.1 个百分点
+.\evihcra-cli.exe plan "documents" -o "documents.zip" --target 300 --json
+.\evihcra-cli.exe create "documents" -o "documents.zip" --target 300
 .\evihcra-cli.exe create "data.bin" -o "data.gz" --target 300 --tolerance 0.1
-
-# 7z 加密，密码交互输入
-.\evihcra-cli.exe create "资料" -o "资料.7z" --encryption aes256 --ask-password
-
-# 在当前编码模板内最大化
+.\evihcra-cli.exe create "documents" -o "documents.7z" --encryption aes256 --ask-password
 .\evihcra-cli.exe create "data.bin" -o "maximum.zip" --maximize
 ```
 
-`formats` 返回支持范围；`--lang en` 切换输出语言；`--json` 返回机器可读结果。密码通过 `--ask-password` 或 `--password-stdin` 输入，没有命令行明文密码参数。`--help` 可查看全部选项。
+`formats` reports supported capabilities; `--lang en` selects English messages; `--json` produces machine-readable output. Passwords use `--ask-password` or `--password-stdin`, never a plaintext command-line password argument. See `--help` for all options.
 
-退出码：`0` 成功，`2` 参数或约束失败，`3` 运行错误，`130` 取消。
+Exit codes: `0` success, `2` invalid arguments or constraints, `3` runtime error, `130` cancelled.
 
-## 🧪 大文件与随包实验资源
+## 📋 Current limits
 
-输入与产物按块读写，不再先装入整个文件，也没有原型时期的 64 MiB / 256 MiB 大小限制。默认不设人为输入/输出上限、成员数量上限或块数上限。需要自行限制任务时，CLI 可指定 `--max-input-mib`、`--max-output-mib`、`--max-blocks`；默认 `0` 均表示不限制。
+- Payloads and encryption are streamed through fixed-size buffers. The former 64 MiB / 256 MiB defaults and fixed maximums have been removed. There is no default application limit on input size, output size, member count or block count.
+- ZIP64 is automatic for large sizes, offsets or entry counts. Actual disk capacity, filesystem capabilities and format integer ranges still apply. Cancellation or a write failure removes the task's temporary output.
+- Optional caller-selected limits remain available as `--max-input-mib`, `--max-output-mib` and `--max-blocks`; all default to `0` (unlimited).
+- Real checks include an input larger than 4 GiB producing a roughly 7.5 GiB ZIP64 with independent extraction, and a ZIP64 containing 65,536 members. Payload memory stays bounded; names and directory metadata still grow with entry count.
+- Maximization applies to the current template and any explicitly selected task limits, with no claim of a global mathematical optimum. Multi-file ratio planning does not guarantee the globally nearest result.
+- File bytes, paths and empty directories are preserved; original timestamps, ACLs and other filesystem metadata are not fully retained.
+- The GUI and CLI support Windows, macOS and Linux; automated validation currently covers the Linux x64 build and the shared core tests. Windows ARM64 is cross-compiled and untested on target hardware.
 
-超过 ZIP32 的文件大小、产物大小、偏移或成员计数会自动使用 ZIP64。实际仍受磁盘可用空间、文件系统和格式整数范围约束；写入失败或取消会清理本次临时产物，不覆盖既有文件。
+## 💖 Privacy and support
 
-已实测 4 GiB 以上输入生成约 7.5 GiB ZIP64 并独立解压，以及 65,536 个成员的 ZIP64。数据缓冲保持固定大小；目录和文件名等元数据仍随条目数量增长。
+Files and passwords stay on your computer. No uploads, networking or telemetry. Only language, theme and accent preferences are saved; passwords are not persisted.
 
-文章里的三个原文件 `notes.txt`、`sample.bin`、`table.csv`，连同实际生成的 [`demo-300.zip`](实验文件/demo-300.zip)，都放在随包的 [`实验文件/`](实验文件/) 里了。可以直接解压比对，也可以把三个原文件拖进程序，自己试一次。
+If this slightly ridiculous experiment made you smile, you can buy the author a snack through **About → Support…**. It's entirely optional and doesn't affect any features. The support image ships with the application assets and works offline.
 
-## 📋 当前边界
+## 🧪 Original experiments and examples
 
-- “最大化”只针对当前编码模板；若主动设置了任务限制则同时服从该限制，未宣称数学全局最优。多文件比例规划也不保证全局最近解。
-- 文件字节、路径和空目录是保真目标；当前不完整保留原时间戳、ACL 等文件系统元数据。
-- GUI 与 CLI 已支持 Windows、macOS 与 Linux；当前自动化验证覆盖 Linux x64 构建和核心测试。Windows ARM64 为交叉构建，尚未做目标设备验收。
+The complete package includes [`实验文件/`](实验文件/) (experiment files): the three originals from the article, `notes.txt`, `sample.bin` and `table.csv`, plus the actual [`demo-300.zip`](实验文件/demo-300.zip). The originals total 208,484 bytes; the ZIP is 625,491 bytes. Extract and compare them, or drop the originals into Evihcra to reproduce the example.
 
-## 💖 隐私与投喂
+## 📝 Changes
 
-文件和密码在本机处理，不上传、不联网、不采集遥测。设置只保存语言、主题和主题色，密码不持久化。
+### 0.1.0
 
-喜欢这个有点离谱的实验，可以在 **“关于 → 投喂…”** 里给作者加个餐。完全自愿，不影响任何功能。投喂图片随程序资源一起分发，离线打开也能显示。
+- Target ratios, size previews, maximization and standard archive creation.
+- Streaming encoding/encryption without default file-size, entry or block caps, with automatic ZIP64.
+- The article's three original files and matching demo ZIP included in every complete package.
+- ZIP / 7z encryption, Unicode filenames, folders and empty entries.
+- Cross-platform Hello ImGui UI, two languages, light/dark themes and CLI / JSON.
+- Single-page About, version and repository details, embedded support image and information copying.
 
-## 📝 更新日志
-
-### 0.1.0 
-
-- 版本发布。
-
-完整记录见 [CHANGELOG.md](CHANGELOG.md)。
+See [CHANGELOG.md](CHANGELOG.md) for the full record.
 
 ## 🌈 Community
 
-- [Linux.Do](https://linux.do) — 本项目非常认可 LinuxDo 社区！
+- [Linux.Do](https://linux.do) — this project thinks highly of the LinuxDo community!
 
-## 📚 文档与许可
+## 📚 Documentation and license
 
-- [介绍文章](介绍文章.md) · [开发说明](CONTRIBUTING.md)
-- 公开仓库：https://github.com/Henglie/Evihcra
-- 作者：恒烈 / Henglie / EternalBlaze。
-- 项目采用 [Apache License 2.0](LICENSE)；内置开源组件见 [NOTICE](NOTICE)。
+- [Introduction article (Chinese)](介绍文章.md) · [Development guide](CONTRIBUTING.md)
+- Public repository: [Henglie/Evihcra](https://github.com/Henglie/Evihcra) · [Issue tracker](https://github.com/Henglie/Evihcra/issues)
+- Author: Henglie / EternalBlaze.
+- Licensed under [Apache License 2.0](LICENSE); embedded components are listed in [NOTICE](NOTICE).
 - Copyright © 2026 Henglie.
