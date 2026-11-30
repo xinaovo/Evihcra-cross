@@ -4,7 +4,6 @@
 #include "file_dialog.hpp"
 #include "platform.hpp"
 #include "hello_imgui/hello_imgui.h"
-#include "hello_imgui/hello_imgui_assets.h"
 #include "hello_imgui/hello_imgui_font.h"
 #include "hello_imgui/imgui_theme.h"
 #include "imgui.h"
@@ -895,7 +894,6 @@ void settings_modal() {
 std::string about_copy_text() {
     std::ostringstream stream;
     stream << "Evihcra " << EVIHCRA_VERSION << '\n'
-           << evihcra::text("repository_label", app.language) << '\n'
            << evihcra::text("build_date", app.language) << ": " << EVIHCRA_BUILD_DATE << '\n'
            << evihcra::text("architecture", app.language) << ": " << architecture_name() << '\n'
            << evihcra::text("compiler", app.language) << ": " << compiler_name();
@@ -907,22 +905,15 @@ void about_modal() {
         ImGui::OpenPopup("##evihcra_about");
         app.open_about = false;
     }
-    const float em = ImGui::GetFontSize();
-    auto work = ImGui::GetMainViewport()->WorkSize;
-    ImGui::SetNextWindowSize(
-        ImVec2(std::min(em * 34.0f, work.x * 0.92f), std::min(em * 32.0f, work.y * 0.90f)),
-        ImGuiCond_Appearing);
-    if (!ImGui::BeginPopupModal("##evihcra_about", nullptr, ImGuiWindowFlags_NoSavedSettings))
+    if (!ImGui::BeginPopupModal("##evihcra_about", nullptr,
+                                ImGuiWindowFlags_AlwaysAutoResize |
+                                    ImGuiWindowFlags_NoSavedSettings))
         return;
     ImGui::TextUnformatted(tr("about_title").c_str());
     ImGui::SameLine();
     ImGui::TextDisabled("v%s", EVIHCRA_VERSION);
     ImGui::Separator();
-    float footer = ImGui::GetFrameHeightWithSpacing() + ImGui::GetStyle().ItemSpacing.y;
-    float body_height = std::max(em * 10.0f, ImGui::GetContentRegionAvail().y - footer);
-    ImGui::BeginChild("##about_body", ImVec2(0.0f, body_height), false);
     ImGui::TextUnformatted(tr("author_line").c_str());
-    ImGui::TextUnformatted(tr("repository_label").c_str());
     ImGui::Text("%s: %s", tr("build_date").c_str(), EVIHCRA_BUILD_DATE);
     ImGui::Text("%s: %s", tr("architecture").c_str(), architecture_name().c_str());
     ImGui::Text("%s: %s", tr("compiler").c_str(), compiler_name().c_str());
@@ -931,23 +922,8 @@ void about_modal() {
         ImGui::SetClipboardText(about_copy_text().c_str());
         set_notice(tr("copied"));
     }
-    ImGui::SameLine();
-    if (ImGui::Button(tr("copy_repo").c_str())) {
-        ImGui::SetClipboardText(EVIHCRA_REPOSITORY);
-        set_notice(tr("copied"));
-    }
     if (!app.notice.empty() && ImGui::GetTime() < app.notice_until)
         ImGui::TextDisabled("%s", app.notice.c_str());
-
-    ImGui::SeparatorText(tr("donate_title").c_str());
-    if (HelloImGui::AssetExists("contribution.jpg")) {
-        HelloImGui::ImageFromAsset("contribution.jpg", ImVec2(em * 16.0f, em * 16.0f));
-    } else {
-        ImGui::TextWrapped("%s", tr("resource_missing").c_str());
-    }
-    ImGui::TextWrapped("%s", tr("donate_hint").c_str());
-    ImGui::TextDisabled("%s", tr("donate_offline").c_str());
-    ImGui::EndChild();
     ImGui::Separator();
     if (ImGui::Button(tr("close").c_str()))
         ImGui::CloseCurrentPopup();

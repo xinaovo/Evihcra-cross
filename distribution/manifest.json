@@ -151,10 +151,6 @@
         {
           "source": "build/windows-x64-release/evihcra-cli.exe",
           "destination": "evihcra-cli.exe"
-        },
-        {
-          "source": "build/windows-x64-release/assets/contribution.jpg",
-          "destination": "assets/contribution.jpg"
         }
       ],
       "windows-x86": [
@@ -165,10 +161,6 @@
         {
           "source": "build/windows-x86-release/evihcra-cli.exe",
           "destination": "evihcra-cli.exe"
-        },
-        {
-          "source": "build/windows-x86-release/assets/contribution.jpg",
-          "destination": "assets/contribution.jpg"
         }
       ],
       "windows-arm64": [
@@ -179,10 +171,6 @@
         {
           "source": "build/windows-arm64-release/evihcra-cli.exe",
           "destination": "evihcra-cli.exe"
-        },
-        {
-          "source": "build/windows-arm64-release/assets/contribution.jpg",
-          "destination": "assets/contribution.jpg"
         }
       ],
       "linux-x64-cli": [
@@ -199,10 +187,6 @@
         {
           "source": "build/linux-x64-release/evihcra-cli",
           "destination": "evihcra-cli"
-        },
-        {
-          "source": "build/linux-x64-release/assets/contribution.jpg",
-          "destination": "assets/contribution.jpg"
         }
       ]
     }

@@ -70,7 +70,7 @@ RAR remains under independent open-source research. This build cannot create RAR
 
 | 7z and encryption | About and version |
 |---|---|
-| ![7z encoding and AES-256 options](docs/images/encryption-en.png) | ![Single-page About with version, author, repository and support](docs/images/about-en.png) |
+| ![7z encoding and AES-256 options](docs/images/encryption-en.png) | ![Single-page About with version, author, build details and copy info](docs/images/about-en.png) |
 
 <details>
 <summary>Chinese UI and light theme</summary>
@@ -133,11 +133,9 @@ Exit codes: `0` success, `2` invalid arguments or constraints, `3` runtime error
 - File bytes, paths and empty directories are preserved; original timestamps, ACLs and other filesystem metadata are not fully retained.
 - The GUI and CLI support Windows, macOS and Linux; automated validation currently covers the Linux x64 build and the shared core tests. Windows ARM64 is cross-compiled and untested on target hardware.
 
-## 💖 Privacy and support
+## 💖 Privacy
 
 Files and passwords stay on your computer. No uploads, networking or telemetry. Only language, theme and accent preferences are saved; passwords are not persisted.
-
-If this slightly ridiculous experiment made you smile, you can buy the author a snack through **About → Support…**. It's entirely optional and doesn't affect any features. The support image ships with the application assets and works offline.
 
 ## 🧪 Original experiments and examples
 
@@ -152,7 +150,7 @@ The complete package includes [`实验文件/`](实验文件/) (experiment files
 - The article's three original files and matching demo ZIP included in every complete package.
 - ZIP / 7z encryption, Unicode filenames, folders and empty entries.
 - Cross-platform Hello ImGui UI, two languages, light/dark themes and CLI / JSON.
-- Single-page About, version and repository details, embedded support image and information copying.
+- Single-page About with version, author, build details and information copying.
 
 See [CHANGELOG.md](CHANGELOG.md) for the full record.
 

@@ -7,6 +7,7 @@
 - 设置改为用户配置目录中的 `Evihcra/settings.ini`，不再依赖 Windows 注册表；Hello ImGui 同时保存窗口几何。
 - 新增 `tools/build.sh` 与 Linux/macOS CMake preset；Windows 构建脚本和命令行保持不变。
 - 移除已失效的 Win32 控件级 smoke/截图脚本，更新中英文构建说明和发行清单。
+- 关于页移除公开仓库和投喂作者区块，只保留版本、作者、构建信息与信息复制。
 
 ## 0.1.0
 
