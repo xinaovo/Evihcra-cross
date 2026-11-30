@@ -25,10 +25,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git fetch origin main --no-tags
+          git fetch --no-tags origin main
+          main_commit=$(git rev-parse FETCH_HEAD)
           commit=$(git rev-list -n 1 "$GITHUB_REF")
-          if ! git merge-base --is-ancestor "$commit" origin/main; then
-            echo "::error::Tag ${GITHUB_REF_NAME} points to ${commit}, which is not on main."
+          if ! git merge-base --is-ancestor "$commit" "$main_commit"; then
+            echo "::error::Tag ${GITHUB_REF_NAME} points to ${commit}, which is not on main (${main_commit})."
             exit 1
           fi
           echo "Tag ${GITHUB_REF_NAME} is on main (${commit})."
